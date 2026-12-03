@@ -1,0 +1,6 @@
+# 抓取产物含明文 Cookie，绝不入库
+heybox_auth.json
+*.cookie
+*.ck
+.env
+node_modules/
