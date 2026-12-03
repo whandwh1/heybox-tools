@@ -9,10 +9,31 @@
 | 文件 | 作用 |
 | --- | --- |
 | `heybox_capture.js` | QX rewrite 脚本。命中 `api.xiaoheihe.cn` / `data.xiaoheihe.cn` 的请求，读取请求头里的 `pkey`、`x_xhh_tokenid`，配合 URL 上的设备参数拼出 `heybox_ck`，弹通知 + 存进 `$prefs` |
-| `quantumultx.snippet.conf` | QX 配置片段。要合并进你自己的配置（`[mitm]` + `[rewrite_local]`），不是整份替换 |
+| `heybox.rewrite.conf` | **远程重写资源**（推荐）。直接把这个 `.conf` 的地址加进 QX 的「重写」资源，规则和 MITM 域名一次带进去 |
+| `heybox.rewrite.cn.conf` | 同上，但脚本走 jsDelivr 镜像，国内网络更稳。**两个资源只加一个** |
+| `quantumultx.snippet.conf` | 手动合并用的配置片段（想自己控制 `[mitm]` / `[rewrite_local]` 时用） |
 | `make_ios_auth.js` | 把抓到的 Cookie 写成 `heybox_auth.json`（iOS 形态：不含 `channel`，`device_id` 原值填入 `imei`） |
 
-## 用法（iOS + Quantumult X）
+## 用法 A：远程资源（最省事）
+
+1. QX → 资源 → 右上角 `+` → **重写** → 资源路径填：
+
+   ```
+   https://raw.githubusercontent.com/whandwh1/heybox-tools/main/heybox.rewrite.conf
+   ```
+
+   国内 raw 不通就换成：
+
+   ```
+   https://cdn.jsdelivr.net/gh/whandwh1/heybox-tools@main/heybox.rewrite.cn.conf
+   ```
+
+2. 保存 → 回到 QX 首页 → 打开 **MitM** 和 **重写**
+3. 打开小黑盒 App 触发一次请求，弹通知即有结果
+
+> ⚠️ **别把 `.js` 地址填进「重写资源」**。QX 会报「资源内容为 JavaScript。请使用节点订阅或相应的重写资源链接。」——重写资源只能放 `.conf` 规则文件，JS 是规则里引用的脚本。
+
+## 用法 B：本地脚本 + 手动配置
 
 1. **装证书**：QX → MitM → 生成证书 → 安装描述文件 → 设置 → 通用 → 关于本机 → 证书信任设置 → 打开完全信任
 2. **合并配置**：把 `quantumultx.snippet.conf` 里的两段分别并进 `[mitm]` 和 `[rewrite_local]`
